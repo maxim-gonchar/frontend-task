@@ -1,0 +1,53 @@
+.form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field small {
+  color: #555;
+}
+
+.field input,
+.form button {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.field input:user-invalid {
+  border-color: #c00;
+}
+
+.form button {
+  background: #eee;
+  color: #222;
+  cursor: pointer;
+}
+
+.form button:hover {
+  background: #ddd;
+}
+
+.form :focus-visible {
+  outline: 2px solid blue;
+  outline-offset: 2px;
+}
+
+.status {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+}
