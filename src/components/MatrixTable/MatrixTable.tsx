@@ -1,4 +1,5 @@
 import { useMatrix } from '../../hooks/useMatrix.ts'
+import { calculatePercentile } from '../../utils/calculatePercentile.ts'
 import styles from './MatrixTable.module.css'
 
 export function MatrixTable() {
@@ -21,6 +22,16 @@ export function MatrixTable() {
             )
           })}
         </tbody>
+        <tfoot>
+          <tr>
+            {matrix[0].map((cell, index) => (
+              <td key={cell.id}>
+                {calculatePercentile(matrix.map(row => row[index].amount))}
+              </td>
+            ))}
+            <td />
+          </tr>
+        </tfoot>
       </table>
     </div>
   )
