@@ -3,7 +3,7 @@ import { calculatePercentile } from '../../utils/calculatePercentile.ts'
 import styles from './MatrixTable.module.css'
 
 export function MatrixTable() {
-  const { state: { matrix, columns } } = useMatrix()
+  const { state: { matrix, columns }, dispatch } = useMatrix()
 
   if (!matrix.length || !columns) return null
 
@@ -16,7 +16,16 @@ export function MatrixTable() {
 
             return (
               <tr key={row[0].id}>
-                {row.map(cell => <td key={cell.id}>{cell.amount}</td>)}
+                {row.map(cell => (
+                  <td key={cell.id} className={styles.cell}>
+                    <button
+                      type="button"
+                      onClick={() => dispatch({ type: 'INCREMENT_CELL', id: cell.id })}
+                    >
+                      {cell.amount}
+                    </button>
+                  </td>
+                ))}
                 <td>{sum}</td>
               </tr>
             )

@@ -8,13 +8,37 @@
 }
 
 .wrapper td {
-  padding: 10px 16px;
   border: 1px solid #aaa;
   text-align: right;
 }
 
+.cell {
+  padding: 0;
+}
+
+.cell button {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.cell button:hover {
+  background: #f5f5f5;
+}
+
+.cell button:active {
+  background: #ddd;
+}
+
 .wrapper tbody td:last-child,
 .wrapper tfoot td {
+  padding: 10px 16px;
   background: #eee;
   font-weight: bold;
 }
