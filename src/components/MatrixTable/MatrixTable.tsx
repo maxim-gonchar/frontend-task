@@ -8,37 +8,55 @@ import styles from './MatrixTable.module.css'
 export function MatrixTable() {
   const { state, dispatch } = useMatrix()
   const { matrix, columns, nearestCount } = state
-  const [activeId, setActiveId] = useState<CellId | null>(null)
+  const [active, setActive] = useState<{ type: 'cell' | 'sum'; id: CellId } | null>(null)
 
   if (!matrix.length || !columns) return null
 
-  const nearest = findNearestCells(matrix, activeId, nearestCount)
+  const nearest = findNearestCells(matrix, active?.type === 'cell' ? active.id : null, nearestCount)
 
   return (
     <div className={styles.wrapper} tabIndex={0}>
       <table>
         <tbody>
           {matrix.map(row => {
+            const rowId = row[0].id
             const sum = row.reduce((total, cell) => total + cell.amount, 0)
+            const showPercent = active?.type === 'sum' && active.id === rowId
+            const max = showPercent ? Math.max(...row.map(cell => cell.amount)) : 0
 
             return (
-              <tr key={row[0].id}>
+              <tr key={rowId}>
                 {row.map(cell => (
                   <td key={cell.id} className={styles.cell}>
                     <button
                       type="button"
                       className={nearest.has(cell.id) ? styles.nearest : undefined}
-                      onMouseEnter={() => setActiveId(cell.id)}
-                      onMouseLeave={() => setActiveId(null)}
-                      onFocus={() => setActiveId(cell.id)}
-                      onBlur={() => setActiveId(null)}
+                      onMouseEnter={() => setActive({ type: 'cell', id: cell.id })}
+                      onMouseLeave={() => setActive(null)}
+                      onFocus={() => setActive({ type: 'cell', id: cell.id })}
+                      onBlur={() => setActive(null)}
                       onClick={() => dispatch({ type: 'INCREMENT_CELL', id: cell.id })}
                     >
-                      {cell.amount}
+                      {showPercent ? (
+                        <>
+                          <svg aria-hidden="true" className={styles.fill}>
+                            <rect width={`${cell.amount / max * 100}%`} height="100%" />
+                          </svg>
+                          {Number((cell.amount / sum * 100).toFixed(2))}%
+                        </>
+                      ) : cell.amount}
                     </button>
                   </td>
                 ))}
-                <td>{sum}</td>
+                <td
+                  tabIndex={0}
+                  onMouseEnter={() => setActive({ type: 'sum', id: rowId })}
+                  onMouseLeave={() => setActive(null)}
+                  onFocus={() => setActive({ type: 'sum', id: rowId })}
+                  onBlur={() => setActive(null)}
+                >
+                  {sum}
+                </td>
               </tr>
             )
           })}
