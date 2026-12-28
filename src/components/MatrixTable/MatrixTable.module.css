@@ -28,6 +28,10 @@
   cursor: pointer;
 }
 
+.cell .nearest {
+  background: #fff59d;
+}
+
 .cell button:hover {
   background: #f5f5f5;
 }
