@@ -33,7 +33,12 @@
   cursor: pointer;
 }
 
-.form button:hover {
+.form button:disabled {
+  cursor: not-allowed;
+  color: #666;
+}
+
+.form button:enabled:hover {
   background: #ddd;
 }
 

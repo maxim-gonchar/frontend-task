@@ -58,3 +58,9 @@
   background: #eee;
   font-weight: bold;
 }
+
+.wrapper tbody td:first-child button {
+  margin: 0 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}

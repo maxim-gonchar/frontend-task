@@ -7,10 +7,10 @@ import styles from './MatrixTable.module.css'
 
 export function MatrixTable() {
   const { state, dispatch } = useMatrix()
-  const { matrix, columns, nearestCount } = state
+  const { matrix, nearestCount } = state
   const [active, setActive] = useState<{ type: 'cell' | 'sum'; id: CellId } | null>(null)
 
-  if (!matrix.length || !columns) return null
+  if (!matrix.length) return null
 
   const nearest = findNearestCells(matrix, active?.type === 'cell' ? active.id : null, nearestCount)
 
@@ -18,14 +18,23 @@ export function MatrixTable() {
     <div className={styles.wrapper} tabIndex={0}>
       <table>
         <tbody>
-          {matrix.map(row => {
-            const rowId = row[0].id
+          {matrix.map((row, rowIndex) => {
+            const rowId = row[0]?.id ?? rowIndex
             const sum = row.reduce((total, cell) => total + cell.amount, 0)
             const showPercent = active?.type === 'sum' && active.id === rowId
             const max = showPercent ? Math.max(...row.map(cell => cell.amount)) : 0
 
             return (
               <tr key={rowId}>
+                <td>
+                  <button
+                    type="button"
+                    aria-label={`Remove row ${rowIndex + 1}`}
+                    onClick={() => dispatch({ type: 'REMOVE_ROW', rowIndex })}
+                  >
+                    Remove
+                  </button>
+                </td>
                 {row.map(cell => (
                   <td key={cell.id} className={styles.cell}>
                     <button
@@ -63,6 +72,7 @@ export function MatrixTable() {
         </tbody>
         <tfoot>
           <tr>
+            <td />
             {matrix[0].map((cell, index) => (
               <td key={cell.id}>
                 {calculatePercentile(matrix.map(row => row[index].amount))}

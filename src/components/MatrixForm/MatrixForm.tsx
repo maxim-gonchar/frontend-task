@@ -1,12 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { useMatrix } from '../../hooks/useMatrix.ts'
-import { generateMatrix } from '../../utils/generateMatrix.ts'
+import { generateMatrix, generateRow } from '../../utils/generateMatrix.ts'
 import { getMaxNearestCount, MAX_DIMENSION } from '../../utils/matrixLimits.ts'
 import styles from './MatrixForm.module.css'
 
 export function MatrixForm() {
-  const { dispatch } = useMatrix()
-  const [values, setValues] = useState({ rows: '0', columns: '0', nearest: '0' })
+  const { state, dispatch } = useMatrix()
+  const [draft, setDraft] = useState<{ rows?: string; columns?: string; nearest?: string }>({})
+  const values = {
+    rows: String(state.matrix.length),
+    columns: String(state.columns),
+    nearest: String(state.nearestCount),
+    ...draft,
+  }
   const rows = Number(values.rows)
   const columns = Number(values.columns)
   const maxNearest = [rows, columns].every(n => Number.isInteger(n) && n >= 0 && n <= MAX_DIMENSION)
@@ -26,6 +32,7 @@ export function MatrixForm() {
       columns,
       nearestCount: Number(values.nearest),
     })
+    setDraft({})
   }
 
   return (
@@ -39,11 +46,20 @@ export function MatrixForm() {
             min={0}
             max={max}
             value={values[name]}
-            onChange={event => setValues({ ...values, [name]: event.target.value })}
+            onChange={event => setDraft({ ...draft, [name]: event.target.value })}
           />
         </label>
       ))}
       <button type="submit">Generate matrix</button>
+      {(state.columns > 0 || state.matrix.length > 0) && (
+        <button
+          type="button"
+          disabled={state.matrix.length >= MAX_DIMENSION}
+          onClick={() => dispatch({ type: 'ADD_ROW', values: generateRow(state.columns) })}
+        >
+          Add row
+        </button>
+      )}
     </form>
   )
 }
